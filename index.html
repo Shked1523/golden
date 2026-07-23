@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Era Motors - Легендарные автомобили</title>
+    <style>
+        /* Все стили остаются теми же */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --gold: #ffd700;
+            --black: #0a0a0a;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные частицы */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        .header {
+            background: linear-gradient(180deg, #000 0%, #111 100%);
+            padding: 60px 20px 40px;
+            text-align: center;
+            border-bottom: 2px solid rgba(255,215,0,0.3);
+        }
+
+        .logo {
+            font-size: 64px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4a, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255,215,0,0.3)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255,215,0,0.6)); }
+        }
+
+        .subtitle {
+            color: #ccc;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+        }
+
+        .search-wrapper {
+            max-width: 600px;
+            margin: 0 auto 25px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 50px 16px 25px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 50px;
+            color: #fff;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 30px rgba(255,215,0,0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 22px;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0; right: 0;
+            background: rgba(10,10,10,0.98);
+            border: 2px solid #ffd700;
+            border-top: none;
+            border-radius: 0 0 25px 25px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+        }
+
+        .search-results.active { display: block; }
+
+        .search-result-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .search-result-item:hover {
+            background: rgba(255,215,0,0.1);
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 22px;
+            border: 2px solid rgba(255,215,0,0.3);
+            background: transparent;
+            color: #ccc;
+            font-family: 'Georgia', serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #ffd700;
+            color: #000;
+            border-color: #ffd700;
+            box-shadow: 0 5px 20px rgba(255,215,0,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .era-section {
+            margin-bottom: 80px;
+        }
+
+        .era-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .era-title {
+            font-size: 42px;
+            color: #ffd700;
+            position: relative;
+            display: inline-block;
+        }
+
+        .era-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: #ffd700;
+            margin: 15px auto 0;
+        }
+
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 30px;
+        }
+
+        .car-card {
+            background: linear-gradient(145deg, #111, #1a1a1a);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 25px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s;
+        }
+
+        .car-card:hover {
+            transform: translateY(-15px);
+            border-color: #ffd700;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(255,215,0,0.1);
+        }
+
+        .car-image {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .car-illustration {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s;
+        }
+
+        .car-card:hover .car-illustration {
+            transform: scale(1.08);
+        }
+
+        .car-illustration svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .car-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #ffd700;
+            color: #000;
+            padding: 6px 16px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .car-angles {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.7);
+            color: #ffd700;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+
+        .car-info {
+            padding: 25px;
+        }
+
+        .car-brand {
+            color: #ffd700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .car-name {
+            font-size: 26px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .car-desc {
+            color: #888;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .car-specs-row {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 15px;
+        }
+
+        .spec-item {
+            text-align: center;
+        }
+
+        .spec-val {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .spec-lbl {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .car-price {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active { display: block; }
+
+        .modal-content {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: #111;
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 30px;
+            padding: 40px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px; right: 20px;
+            width: 45px; height: 45px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 50%;
+            color: #ffd700;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #ffd700;
+            color: #000;
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-size: 42px;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .modal-subtitle {
+            color: #ffd700;
+            font-size: 18px;
+        }
+
+        .modal-illustration {
+            width: 100%;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #1a1a1a;
+        }
+
+        .modal-illustration svg {
+            width: 80%;
+            height: 80%;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .spec-card {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .spec-card .val {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .spec-card .lbl {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .info-block {
+            background: rgba(255,255,255,0.02);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .info-block h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .info-block p, .info-block li {
+            color: #999;
+            line-height: 1.7;
+        }
+
+        .info-block ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-block li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .info-block li::before {
+            content: '✦ ';
+            color: #ffd700;
+        }
+
+        .price-block {
+            text-align: center;
+            padding: 25px;
+            background: rgba(255,215,0,0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255,215,0,0.2);
+            margin: 25px 0;
+        }
+
+        .price-value {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 50px;
+            background: #000;
+            border-top: 2px solid rgba(255,215,0,0.2);
+        }
+
+        .footer h2 {
+            color: #ffd700;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .footer p {
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .logo { font-size: 36px; }
+            .cars-grid { grid-template-columns: 1fr; }
+            .modal-content { margin: 15px; padding: 20px; border-radius: 20px; }
+            .modal-title { font-size: 28px; }
+            .modal-illustration { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Частицы -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">GOLDEN ERA</div>
+        <div class="subtitle">✦ Классические автомобили ✦</div>
+        
+        <div class="search-wrapper">
+            <input type="text" class="search-input" placeholder="Поиск автомобиля..." id="searchInput" oninput="handleSearch()">
+            <span class="search-icon">🔍</span>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterCars('all')">Все</button>
+            <button class="filter-btn" onclick="filterCars('1920s')">1920-е</button>
+            <button class="filter-btn" onclick="filterCars('1930s')">1930-е</button>
+            <button class="filter-btn" onclick="filterCars('1940s')">1940-е</button>
+            <button class="filter-btn" onclick="filterCars('1950s')">1950-е</button>
+            <button class="filter-btn" onclick="filterCars('1960s')">1960-е</button>
+            <button class="filter-btn" onclick="filterCars('1970s')">1970-е</button>
+        </div>
+    </div>
+
+    <div class="container" id="carsContainer"></div>
+
+    <div class="footer">
+        <h2>GOLDEN ERA MOTORS</h2>
+        <p>История автомобилестроения в деталях</p>
+    </div>
+
+    <!-- Модальное окно -->
+    <div class="modal" id="carModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // SVG иллюстрации автомобилей
+        const carIllustrations = {
+            ford_model_t_1927: `<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="50" y="80" width="300" height="60" rx="10" fill="#2a1a0a"/>
+                <rect x="80" y="50" width="150" height="50" rx="8" fill="#3a2a1a"/>
+                <rect x="240" y="60" width="90" height="40" rx="5" fill="#4a3a2a"/>
+                <circle cx="100" cy="145" r="22" fill="#111" stroke="#333" stroke-width="4"/>
+                <circle cx="300" cy="145" r="22" fill="#111" stroke="#333" stroke-width="4"/>
+                <rect x="130" y="90" width="40" height="25" rx="3" fill="#8cf"/>
+                <rect x="180" y="90" width="40" height="25" rx="3" fill="#8cf"/>
+                <rect x="140" y="35" width="80" height="25" rx="12" fill="#222"/>
+            </svg>`,
+            
+            chevrolet_belair_1957: `<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="90" width="360" height="40" rx="5" fill="#e63946"/>
+                <rect x="40" y="55" width="200" height="55" rx="8" fill="#ff4d4d"/>
+                <polygon points="240,55 350,90 350,110 240,110" fill="#cc3333"/>
+                <rect x="280" y="65" width="60" height="30" rx="3" fill="#ff6666"/>
+                <rect x="240" y="85" width="120" height="10" fill="#ff3333"/>
+                <circle cx="90" cy="135" r="20" fill="#111" stroke="#ccc" stroke-width="3"/>
+                <circle cx="310" cy="135" r="20" fill="#111" stroke="#ccc" stroke-width="3"/>
+                <rect x="100" y="70" width="35" height="22" rx="2" fill="#bcd4e6"/>
+                <rect x="145" y="70" width="35" height="22" rx="2" fill="#bcd4e6"/>
+                <rect x="50" y="35" width="30" height="25" rx="15" fill="#333"/>
+            </svg>`,
+
+            ford_mustang_1965: `<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="30" y="95" width="340" height="35" rx="3" fill="#1a3a5c"/>
+                <rect x="50" y="55" width="220" height="55" rx="8" fill="#2a5a8c"/>
+                <polygon points="270,55 360,90 360,110 270,110" fill="#1a4a6c"/>
+                <rect x="70" y="65" width="30" height="20" rx="2" fill="#8cf"/>
+                <rect x="110" y="65" width="30" height="20" rx="2" fill="#8cf"/>
+                <circle cx="90" cy="135" r="18" fill="#111" stroke="#888" stroke-width="3"/>
+                <circle cx="310" cy="135" r="18" fill="#111" stroke="#888" stroke-width="3"/>
+                <rect x="280" y="40" width="50" height="15" rx="7" fill="#111"/>
+                <line x1="200" y1="55" x2="200" y2="90" stroke="#ffd700" stroke-width="2"/>
+            </svg>`,
+
+            lamborghini_countach_1974: `<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,100 100,60 300,60 350,100 340,130 60,130" fill="#ffd700"/>
+                <polygon points="100,60 250,60 270,100 100,100" fill="#ffed4a"/>
+                <rect x="120" y="68" width="25" height="15" rx="2" fill="#333"/>
+                <rect x="155" y="68" width="25" height="15" rx="2" fill="#333"/>
+                <circle cx="100" cy="135" r="17" fill="#111" stroke="#888" stroke-width="2"/>
+                <circle cx="300" cy="135" r="17" fill="#111" stroke="#888" stroke-width="2"/>
+                <rect x="55" y="85" width="40" height="5" fill="#ff8c00"/>
+                <rect x="55" y="95" width="40" height="5" fill="#ff8c00"/>
+            </svg>`
+        };
+
+        // Данные автомобилей
+        const classicCars = [
+            {
+                id: 1, name: "Ford Model T", year: 1927, era: "1920s",
+                manufacturer: "Ford", country: "США",
+                engine: "2.9L I4", power: "20 л.с.", topSpeed: "72 км/ч",
+                acceleration: "Не измерялось", price: "$45,000",
+                production: "15,000,000+", weight: "540 кг",
+                transmission: "2-ст. планетарная",
+                emoji: "🚗", illustration: "ford_model_t_1927",
+                description: "Автомобиль, который поставил мир на колёса. Ford Model T стал первым массовым автомобилем в истории.",
+                history: "Генри Форд революционизировал автомобильную промышленность, внедрив конвейерное производство. Model T был надёжным, простым в обслуживании и доступным для среднего класса.",
+                features: ["Первый автомобиль с левым рулём", "Ванадиевая сталь для прочности", "Работа на этаноле и бензине", "Дорожный просвет 190 мм", "Взаимозаменяемые детали"],
+                innovations: "Конвейерное производство снизило цену с $850 до $260.",
+                culturalImpact: "Model T изменил образ жизни американцев, позволив путешествовать на большие расстояния."
+            },
+            {
+                id: 2, name: "Chevrolet Bel Air", year: 1957, era: "1950s",
+                manufacturer: "Chevrolet", country: "США",
+                engine: "4.6L V8", power: "283 л.с.", topSpeed: "190 км/ч",
+                acceleration: "0-100: ~8.5 сек", price: "$85,000",
+                production: "1,500,000+", weight: "1,540 кг",
+                transmission: "3-ст. мех / 2-ст. авт",
+                emoji: "🎸", illustration: "chevrolet_belair_1957",
+                description: "Икона американской автомобильной культуры. Символ эпохи рок-н-ролла и процветания.",
+                history: "Bel Air 1957 года считается одним из самых красивых автомобилей Chevrolet. Его хвостовые плавники и хромированная отделка стали легендарными.",
+                features: ["Огромные хвостовые плавники", "Хромированная решётка", "Впрыск топлива (опция)", "Двухцветная окраска", "Просторный салон"],
+                innovations: "Опциональная система впрыска топлива Ramjet.",
+                culturalImpact: "Символ американской мечты 1950-х годов."
+            },
+            {
+                id: 3, name: "Ford Mustang", year: 1965, era: "1960s",
+                manufacturer: "Ford", country: "США",
+                engine: "4.7L V8", power: "271 л.с.", topSpeed: "200 км/ч",
+                acceleration: "0-100: ~7.5 сек", price: "$55,000",
+                production: "559,451", weight: "1,170 кг",
+                transmission: "4-ст. мех / 3-ст. авт",
+                emoji: "🐎", illustration: "ford_mustang_1965",
+                description: "Автомобиль, создавший класс 'пони-каров'. Доступный спорткар для молодого поколения.",
+                history: "Mustang стал одним из самых успешных запусков в истории. В первый день было продано 22,000 автомобилей.",
+                features: ["Длинный капот, короткая задняя часть", "Спортивный дизайн по цене седана", "Широкий выбор опций", "Купе и фастбек", "Индивидуальная настройка"],
+                innovations: "Создал новый рыночный сегмент 'пони-каров'.",
+                culturalImpact: "Символ 1960-х и американской молодёжной культуры."
+            },
+            {
+                id: 4, name: "Lamborghini Countach", year: 1974, era: "1970s",
+                manufacturer: "Lamborghini", country: "Италия",
+                engine: "4.0L V12", power: "375 л.с.", topSpeed: "288 км/ч",
+                acceleration: "0-100: ~5.4 сек", price: "$450,000",
+                production: "2,042", weight: "1,350 кг",
+                transmission: "5-ст. механическая",
+                emoji: "🚀", illustration: "lamborghini_countach_1974",
+                description: "Автомобиль, определивший облик суперкаров на десятилетия вперёд. Футуристический дизайн и двери-ножницы.",
+                history: "Countach стал постером на стене каждого мальчишки 1970-80-х. Его клиновидный силуэт до сих пор вдохновляет дизайнеров.",
+                features: ["Двери-ножницы", "Клиновидный дизайн", "Двигатель V12", "Заднее расположение двигателя", "Шины Pirelli P7"],
+                innovations: "Революционный дизайн от Марчелло Гандини. Первый автомобиль с дверями-ножницами.",
+                culturalImpact: "Самый узнаваемый суперкар 1970-80-х годов."
+            }
+        ];
+
+        // Создание частиц
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (Math.random() * 4 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Отображение карточек
+        function displayCars(carsToShow = classicCars) {
+            const container = document.getElementById('carsContainer');
+            
+            if (carsToShow.length === 0) {
+                container.innerHTML = `<div style="text-align:center;padding:60px;color:#666;">Автомобили не найдены</div>`;
+                return;
+            }
+
+            const eras = ['1920s', '1930s', '1940s', '1950s', '1960s', '1970s'];
+            const eraNames = {
+                '1920s': 'Ревущие двадцатые', '1930s': 'Эра ар-деко',
+                '1940s': 'Военные годы', '1950s': 'Золотой век',
+                '1960s': 'Эра мускулов', '1970s': 'Эра суперкаров'
+            };
+
+            let html = '';
+            eras.forEach(era => {
+                const eraCars = carsToShow.filter(car => car.era === era);
+                if (eraCars.length > 0) {
+                    html += `
+                        <div class="era-section">
+                            <div class="era-header">
+                                <h2 class="era-title">${eraNames[era]}</h2>
+                            </div>
+                            <div class="cars-grid">
+                                ${eraCars.map(car => `
+                                    <div class="car-card" onclick="showCarDetails(${car.id})">
+                                        <div class="car-image">
+                                            <div class="car-illustration">
+                                                ${carIllustrations[car.illustration] || `<div style="font-size:100px">${car.emoji}</div>`}
+                                            </div>
+                                            <div class="car-badge">${car.year}</div>
+                                            <div class="car-angles">📸 4 ракурса</div>
+                                        </div>
+                                        <div class="car-info">
+                                            <div class="car-brand">${car.manufacturer} • ${car.country}</div>
+                                            <h3 class="car-name">${car.name}</h3>
+                                            <p class="car-desc">${car.description}</p>
+                                            <div class="car-specs-row">
+                                                <div class="spec-item">
+                                                    <div class="spec-val">${car.power}</div>
+                                                    <div class="spec-lbl">Мощность</div>
+                                                </div>
+                                                <div class="spec-item">
+                                                    <div class="spec-val">${car.topSpeed}</div>
+                                                    <div class="spec-lbl">Скорость</div>
+                                                </div>
+                                                <div class="spec-item">
+                                                    <div class="spec-val">${car.engine}</div>
+                                                    <div class="spec-lbl">Двигатель</div>
+                                                </div>
+                                            </div>
+                                            <div class="car-price">${car.price}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Поиск
+        function handleSearch() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (term.length < 2) {
+                resultsContainer.classList.remove('active');
+                displayCars(classicCars);
+                return;
+            }
+
+            const results = classicCars.filter(car => 
+                car.name.toLowerCase().includes(term) ||
+                car.manufacturer.toLowerCase().includes(term) ||
+                car.year.toString().includes(term)
+            );
+
+            resultsContainer.innerHTML = results.length > 0 
+                ? results.map(car => `
+                    <div class="search-result-item" onclick="selectSearchResult(${car.id})">
+                        ${car.emoji} <strong>${car.name}</strong> (${car.year}) - ${car.manufacturer}
+                    </div>
+                `).join('')
+                : '<div class="search-result-item" style="color:#666;">Ничего не найдено</div>';
+            
+            resultsContainer.classList.add('active');
+            displayCars(results);
+        }
+
+        function selectSearchResult(carId) {
+            document.getElementById('searchResults').classList.remove('active');
+            document.getElementById('searchInput').value = '';
+            showCarDetails(carId);
+        }
+
+        // Фильтрация
+        function filterCars(era) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').classList.remove('active');
+            displayCars(era === 'all' ? classicCars : classicCars.filter(c => c.era === era));
+        }
+
+        // Модальное окно
+        function showCarDetails(carId) {
+            const car = classicCars.find(c => c.id === carId);
+            if (!car) return;
+
+            const modal = document.getElementById('carModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div class="modal-header">
+                    <h2 class="modal-title">${car.name}</h2>
+                    <div class="modal-subtitle">${car.manufacturer} • ${car.year} • ${car.country}</div>
+                </div>
+
+                <div class="modal-illustration">
+                    ${carIllustrations[car.illustration] || `<div style="font-size:150px">${car.emoji}</div>`}
+                </div>
+
+                <p style="color:#999;text-align:center;font-size:16px;line-height:1.6;margin-bottom:25px;">
+                    ${car.description}
+                </p>
+
+                <div class="specs-grid">
+                    <div class="spec-card"><div class="val">${car.engine}</div><div class="lbl">Двигатель</div></div>
+                    <div class="spec-card"><div class="val">${car.power}</div><div class="lbl">Мощность</div></div>
+                    <div class="spec-card"><div class="val">${car.topSpeed}</div><div class="lbl">Макс. скорость</div></div>
+                    <div class="spec-card"><div class="val">${car.acceleration}</div><div class="lbl">Разгон 0-100</div></div>
+                    <div class="spec-card"><div class="val">${car.weight}</div><div class="lbl">Вес</div></div>
+                    <div class="spec-card"><div class="val">${car.transmission}</div><div class="lbl">Трансмиссия</div></div>
+                </div>
+
+                <div class="price-block">
+                    <div class="price-value">${car.price}</div>
+                    <div style="color:#666;margin-top:8px;">Произведено: ${car.production} экз.</div>
+                </div>
+
+                <div class="info-block">
+                    <h3>📜 История</h3>
+                    <p>${car.history}</p>
+                </div>
+
+                <div class="info-block">
+                    <h3>💡 Инновации</h3>
+                    <p>${car.innovations}</p>
+                </div>
+
+                <div class="info-block">
+                    <h3>🌟 Культурное влияние</h3>
+                    <p>${car.culturalImpact}</p>
+                </div>
+
+                <div class="info-block">
+                    <h3>✨ Особенности</h3>
+                    <ul>${car.features.map(f => `<li>${f}</li>`).join('')}</ul>
+                </div>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('carModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Обработчики
+        document.getElementById('carModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-wrapper')) {
+                document.getElementById('searchResults').classList.remove('active');
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+                document.getElementById('searchResults').classList.remove('active');
+            }
+        });
+
+        // Инициализация
+        createParticles();
+        displayCars();
+    </script>
+</body>
+</html>
